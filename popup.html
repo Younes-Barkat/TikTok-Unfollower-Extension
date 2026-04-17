@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TikTok Unfollower Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f; --surface: #111118; --surface2: #1a1a24;
+      --border: #232330; --accent: #fe2c55; --accent2: #25f4ee;
+      --text: #f0f0f8; --text-muted: #6b6b88; --text-dim: #3d3d52;
+      --success: #22d3a0; --warning: #f5a623; --danger: #ff4466;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 340px; min-height: 500px;
+      background: var(--bg); color: var(--text);
+      font-family: 'DM Mono', monospace; font-size: 13px; overflow: hidden;
+    }
+
+    /* ── Header ── */
+    .header {
+      padding: 16px 20px 12px; border-bottom: 1px solid var(--border);
+      background: var(--surface); position: relative; overflow: hidden;
+    }
+    .header::before {
+      content:''; position:absolute; top:-20px; right:-20px;
+      width:100px; height:100px;
+      background: radial-gradient(circle,rgba(254,44,85,.15) 0%,transparent 70%);
+      pointer-events:none;
+    }
+    .logo-row { display:flex; align-items:center; gap:10px; margin-bottom:3px; }
+    .logo-icon {
+      width:28px; height:28px;
+      background: linear-gradient(135deg,var(--accent),#ff6b8a);
+      border-radius:7px; display:flex; align-items:center; justify-content:center;
+      font-size:14px; box-shadow:0 0 14px rgba(254,44,85,.35); flex-shrink:0;
+    }
+    .logo-text { font-family:'Syne',sans-serif; font-weight:800; font-size:15px; color:var(--text); }
+    .logo-text span { color:var(--accent); }
+    .badge {
+      margin-left:auto; font-size:9px; color:var(--accent2);
+      border:1px solid var(--accent2); padding:2px 6px;
+      border-radius:20px; letter-spacing:1px; opacity:.7;
+    }
+    .subtitle { font-size:10px; color:var(--text-muted); padding-left:38px; }
+
+    /* ── Status bar ── */
+    .status-bar {
+      padding:9px 20px; background:var(--surface);
+      border-bottom:1px solid var(--border);
+      display:flex; align-items:center; gap:8px;
+    }
+    .status-dot {
+      width:7px; height:7px; border-radius:50%;
+      background:var(--text-dim); transition:background .3s; flex-shrink:0;
+    }
+    .status-dot.active  { background:var(--success); box-shadow:0 0 6px var(--success); animation:pulse 1.5s infinite; }
+    .status-dot.paused  { background:var(--warning); box-shadow:0 0 6px var(--warning); }
+    .status-dot.error   { background:var(--danger);  box-shadow:0 0 6px var(--danger); }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+    .status-text { font-size:11px; color:var(--text-muted); flex:1; }
+
+    /* ── Daily quota bar ── */
+    .daily-bar {
+      padding: 8px 20px 6px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .daily-row {
+      display: flex; justify-content: space-between;
+      font-size: 9px; color: var(--text-muted); margin-bottom: 5px;
+    }
+    .daily-row strong { font-family:'Syne',sans-serif; }
+    .daily-used-num { color: var(--accent); font-weight:700; }
+    .daily-track {
+      height: 5px; background: var(--surface2);
+      border-radius: 3px; overflow: hidden;
+    }
+    .daily-fill {
+      height:100%; border-radius:3px;
+      background: linear-gradient(90deg,var(--accent),var(--accent2));
+      transition: width .5s ease, background .3s;
+      width: 0%;
+    }
+
+    /* ── Hard-limit banner ── */
+    .limit-banner {
+      display: none;
+      align-items: center; gap:10px;
+      margin: 10px 20px 0;
+      padding: 10px 14px;
+      background: rgba(255,68,102,.08);
+      border: 1px solid rgba(255,68,102,.35);
+      border-radius: 9px;
+      font-size: 10px; color: var(--danger);
+    }
+    .limit-banner-icon { font-size:18px; flex-shrink:0; }
+    .limit-banner-info { flex:1; }
+    .limit-banner-title { font-weight:700; font-size:11px; margin-bottom:2px; }
+    .limit-banner-sub { color:var(--text-muted); font-size:9px; }
+    .limit-reset-val { font-family:'Syne',sans-serif; font-weight:700; font-size:15px; color:var(--danger); min-width:44px; text-align:right; }
+
+    /* ── Break banner ── */
+    .break-banner {
+      display: none;
+      align-items:center; gap:10px;
+      margin: 10px 20px 0;
+      padding: 10px 14px;
+      background: rgba(245,166,35,.08);
+      border: 1px solid rgba(245,166,35,.3);
+      border-radius: 9px;
+      font-size:10px; color:var(--warning);
+      animation: breakPulse 2s ease-in-out infinite;
+    }
+    @keyframes breakPulse { 0%,100%{border-color:rgba(245,166,35,.3)} 50%{border-color:rgba(245,166,35,.7)} }
+    .break-icon { font-size:16px; flex-shrink:0; }
+    .break-info { flex:1; }
+    .break-title { font-weight:600; font-size:11px; margin-bottom:2px; }
+    .break-sub { color:var(--text-muted); font-size:9px; }
+    .break-countdown { font-family:'Syne',sans-serif; font-weight:700; font-size:18px; color:var(--warning); min-width:42px; text-align:right; }
+
+    /* ── Content ── */
+    .content { padding: 14px 20px; }
+
+    /* Stats */
+    .stats-row { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:14px; }
+    .stat-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:9px; text-align:center; }
+    .stat-num { font-family:'Syne',sans-serif; font-weight:700; font-size:20px; line-height:1; }
+    .stat-num.red { color:var(--accent); } .stat-num.teal { color:var(--accent2); } .stat-num.muted { color:var(--text-muted); }
+    .stat-label { font-size:9px; color:var(--text-dim); margin-top:3px; letter-spacing:.5px; text-transform:uppercase; }
+
+    /* Progress */
+    .progress-wrap { margin-bottom:14px; }
+    .progress-label { display:flex; justify-content:space-between; font-size:10px; color:var(--text-muted); margin-bottom:5px; }
+    .progress-bar { height:4px; background:var(--surface2); border-radius:2px; overflow:hidden; }
+    .progress-fill { height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); border-radius:2px; transition:width .4s; width:0%; }
+
+    /* Section label */
+    .section-label { font-size:9px; text-transform:uppercase; letter-spacing:1.5px; color:var(--text-dim); margin-bottom:7px; }
+
+    /* Filter */
+    .filter-group { display:flex; gap:6px; margin-bottom:12px; }
+    .filter-btn {
+      flex:1; padding:7px 10px;
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:8px; color:var(--text-muted);
+      font-family:'DM Mono',monospace; font-size:10px; cursor:pointer; transition:all .2s;
+    }
+    .filter-btn:hover { border-color:var(--accent); color:var(--text); }
+    .filter-btn.active { background:rgba(254,44,85,.1); border-color:var(--accent); color:var(--accent); }
+
+    /* Delay badge */
+    .delay-badge {
+      display:flex; align-items:center; gap:8px;
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:8px; padding:8px 12px;
+      font-size:10px; color:var(--text-muted); margin-bottom:12px;
+    }
+    .delay-badge strong { color:var(--accent2); }
+    .delay-icon { font-size:13px; flex-shrink:0; }
+
+    /* Limit input */
+    .limit-row { display:flex; align-items:center; gap:10px; margin-bottom:6px; }
+    .limit-row label { font-size:10px; color:var(--text-muted); white-space:nowrap; }
+    .limit-input {
+      flex:1; background:var(--surface); border:1px solid var(--border);
+      border-radius:7px; color:var(--text);
+      font-family:'DM Mono',monospace; font-size:12px; padding:6px 10px;
+      outline:none; transition:border-color .2s;
+    }
+    .limit-input:focus { border-color:var(--accent); }
+    .limit-hint { font-size:9px; color:var(--text-dim); margin-bottom:12px; text-align:right; }
+    .limit-hint span { color:var(--danger); }
+
+    /* Log */
+    .log-box {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:8px; padding:8px 12px; font-size:10px;
+      color:var(--text-muted); min-height:30px;
+      font-family:'DM Mono',monospace; margin-bottom:12px; line-height:1.5;
+    }
+    .log-entry.success { color:var(--success); }
+    .log-entry.warning { color:var(--warning); }
+    .log-entry.error   { color:var(--danger); }
+
+    /* Buttons */
+    .btn-row { display:flex; gap:8px; margin-bottom:10px; }
+    .btn {
+      flex:1; padding:10px 14px; border-radius:var(--radius); border:none;
+      cursor:pointer; font-family:'Syne',sans-serif; font-weight:700;
+      font-size:12px; transition:all .2s;
+    }
+    .btn-primary { background:linear-gradient(135deg,var(--accent),#ff4d6d); color:white; box-shadow:0 4px 14px rgba(254,44,85,.3); }
+    .btn-primary:hover:not(:disabled) { box-shadow:0 4px 20px rgba(254,44,85,.5); transform:translateY(-1px); }
+    .btn-primary:disabled { opacity:.4; cursor:not-allowed; }
+    .btn-secondary { background:var(--surface2); border:1px solid var(--border); color:var(--text-muted); }
+    .btn-secondary:hover:not(:disabled) { border-color:var(--accent2); color:var(--accent2); }
+    .btn-secondary:disabled { opacity:.3; cursor:not-allowed; }
+    .btn-danger { background:rgba(255,68,102,.1); border:1px solid var(--danger); color:var(--danger); }
+    .btn-danger:hover:not(:disabled) { background:rgba(255,68,102,.2); }
+    .btn-danger:disabled { opacity:.3; cursor:not-allowed; }
+
+    /* Nav btn */
+    .nav-btn {
+      width:100%; padding:8px; background:transparent;
+      border:1px dashed var(--border); border-radius:8px;
+      color:var(--text-dim); font-size:10px; cursor:pointer;
+      font-family:'DM Mono',monospace; transition:all .2s;
+    }
+    .nav-btn:hover { border-color:var(--accent2); color:var(--accent2); }
+
+    /* Info box */
+    .info-box {
+      background:rgba(37,244,238,.05); border:1px solid rgba(37,244,238,.15);
+      border-radius:8px; padding:9px 12px; font-size:10px;
+      color:var(--text-muted); line-height:1.6; display:flex; gap:8px;
+    }
+    .info-box-icon { color:var(--accent2); flex-shrink:0; }
+
+    /* Divider */
+    .divider { height:1px; background:var(--border); margin:12px 0; }
+
+    /* Footer */
+    .footer {
+      padding:8px 20px 10px; border-top:1px solid var(--border);
+      display:flex; justify-content:space-between; align-items:center;
+    }
+    .footer-credit { font-size:9px; color:var(--text-dim); display:flex; align-items:center; gap:4px; }
+    .footer-credit a { color:var(--accent2); text-decoration:none; font-weight:500; transition:color .2s; }
+    .footer-credit a:hover { color:var(--text); }
+    .footer-version { font-size:9px; color:var(--text-dim); font-family:'DM Mono',monospace; }
+
+    /* Not-TikTok screen */
+    #not-tiktok { padding:30px 20px; text-align:center; display:none; }
+    #not-tiktok .big-icon { font-size:40px; margin-bottom:14px; }
+    #not-tiktok h2 { font-family:'Syne',sans-serif; font-weight:700; font-size:16px; color:var(--text); margin-bottom:8px; }
+    #not-tiktok p { font-size:11px; color:var(--text-muted); line-height:1.6; margin-bottom:16px; }
+    .open-tiktok-btn {
+      display:inline-block; padding:10px 20px;
+      background:linear-gradient(135deg,var(--accent),#ff4d6d); color:white;
+      border-radius:var(--radius); font-family:'Syne',sans-serif; font-weight:700;
+      font-size:12px; cursor:pointer; border:none;
+      box-shadow:0 4px 14px rgba(254,44,85,.3); transition:all .2s;
+    }
+    .open-tiktok-btn:hover { box-shadow:0 4px 22px rgba(254,44,85,.5); transform:translateY(-1px); }
+  </style>
+</head>
+<body>
+
+  <!-- Not on TikTok -->
+  <div id="not-tiktok">
+    <div class="big-icon">🎵</div>
+    <h2>Open TikTok First</h2>
+    <p>Navigate to TikTok.com, log in, and open your Following list.</p>
+    <button class="open-tiktok-btn" id="open-tiktok-btn">Open TikTok →</button>
+  </div>
+
+  <!-- Main App -->
+  <div id="main-app">
+
+    <!-- Header -->
+    <div class="header">
+      <div class="logo-row">
+        <div class="logo-icon">⚡</div>
+        <div class="logo-text">TikTok <span>Unfollow</span></div>
+        <div class="badge">PRO</div>
+      </div>
+      <div class="subtitle">Bulk unfollow manager</div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <div class="status-dot" id="status-dot"></div>
+      <div class="status-text" id="status-text">Ready</div>
+      <div style="font-size:10px;color:var(--text-dim);">● tiktok.com</div>
+    </div>
+
+    <!-- Daily Quota Bar -->
+    <div class="daily-bar" id="daily-bar">
+      <div class="daily-row">
+        <span>12-Hour Limit &nbsp;<span class="daily-used-num" id="daily-used">0</span> / <span id="daily-limit">100</span></span>
+        <span style="color:var(--text-dim);font-size:9px;">🛡 account safety</span>
+      </div>
+      <div class="daily-track">
+        <div class="daily-fill" id="daily-fill"></div>
+      </div>
+    </div>
+
+    <!-- Hard-Limit Banner -->
+    <div class="limit-banner" id="limit-banner">
+      <div class="limit-banner-icon">🚫</div>
+      <div class="limit-banner-info">
+        <div class="limit-banner-title">Daily Limit Reached</div>
+        <div class="limit-banner-sub">Resets in</div>
+      </div>
+      <div class="limit-reset-val" id="limit-reset">—</div>
+    </div>
+
+    <!-- Break Banner -->
+    <div class="break-banner" id="break-banner">
+      <div class="break-icon">☕</div>
+      <div class="break-info">
+        <div class="break-title">Session Break</div>
+        <div class="break-sub">Auto-resuming soon</div>
+      </div>
+      <div class="break-countdown" id="break-countdown">3:00</div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-num red" id="stat-unfollowed">0</div>
+          <div class="stat-label">Unfollowed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num muted" id="stat-skipped">0</div>
+          <div class="stat-label">Skipped</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num teal" id="stat-total">—</div>
+          <div class="stat-label">Session</div>
+        </div>
+      </div>
+
+      <!-- Progress -->
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>Session progress</span>
+          <span id="progress-pct">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- Log -->
+      <div class="log-box" id="log-box">
+        <div class="log-entry">Waiting to start...</div>
+      </div>
+
+      <!-- Filter -->
+      <div class="section-label">Filter Mode</div>
+      <div class="filter-group">
+        <button class="filter-btn active" data-filter="all">All Following</button>
+        <button class="filter-btn" data-filter="non_followers">Non-Followers</button>
+      </div>
+
+      <!-- Delay info -->
+      <div class="delay-badge">
+        <span class="delay-icon">⏱</span>
+        <span>Random delay <strong>3.5 – 7 s</strong> per unfollow · auto-scrolls list</span>
+      </div>
+
+      <!-- Limit -->
+      <div class="limit-row">
+        <label>Max / Session</label>
+        <input type="number" class="limit-input" id="limit-input" value="100" min="1" max="100" placeholder="100"/>
+      </div>
+      <div class="limit-hint">Hard cap: <span>100 per 12 hours</span> — cannot be bypassed</div>
+
+      <!-- Buttons -->
+      <div class="btn-row">
+        <button class="btn btn-primary"   id="btn-start">▶ Start</button>
+        <button class="btn btn-secondary" id="btn-pause" disabled>⏸ Pause</button>
+        <button class="btn btn-danger"    id="btn-stop"  disabled>■ Stop</button>
+      </div>
+
+      <!-- Navigate -->
+      <button class="nav-btn" id="btn-navigate">
+        → Go to My Profile (then click "Following")
+      </button>
+
+      <div class="divider"></div>
+
+      <!-- Info -->
+      <div class="info-box">
+        <span class="info-box-icon">ℹ</span>
+        <span>100 unfollow limit per 12h is enforced to protect your account. Open your profile → click "Following" → then press Start.</span>
+      </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <div class="footer-credit">
+        Made by <a href="https://github.com/Younes-Barkat" target="_blank" rel="noopener noreferrer">@Younes Barkat</a>
+      </div>
+      <div class="footer-version">v1.3.0</div>
+    </div>
+
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
