@@ -67,8 +67,8 @@ tiktok-unfollower/
 
 ---
 
-**Version:** 1.0.0 | **Free** | **TikTok Only** **Vibe Coded**
+**Version:** 1.0.0 | **Free** | **TikTok Only** | **Vibe Coded**
 
 ---
 
-**Created by [@Younes_Barkat](https://github.com/Younes-Barkat)** 🚀
+**Created by [@Younes_Barkat](https://github.com/Younes-Barkat)** 
